@@ -762,32 +762,31 @@ impl PaintTimingHandler {
 
         // Step 9. Let flushPaintTimings be the following steps:
 
-        // Note: A new PaintTimingReport to accumulate the paints.
-        let mut paint_timing_report = PaintTimingReport::default();
-
         // Step 9.1. If document should report first paint, then:
         if self.should_report_first_paint() {
             // Step 9.1.1. Report paint timing given document, "first-paint",
             // and paintTimingInfo.
-            paint_timing_report.insert(PaintTimingReport::FirstPaint);
+            self.report_paint_timing(PaintTimingReport::FirstPaint);
         }
 
         // Step 9.2. If document should report first contentful paint, then:
         if self.should_report_first_contentful_paint() {
             // Step 9.2.1. Report paint timing given document,
             // "first-contentful-paint", and paintTimingInfo.
-            paint_timing_report.insert(PaintTimingReport::FirstContentfulPaint);
+            self.report_paint_timing(PaintTimingReport::FirstContentfulPaint);
         }
 
         // Step 9.3. Report largest contentful paint given document,
         // paintTimingInfo, paintedImages and paintedTextNodes.
         self.report_largest_contentful_paint(halt_lcp, painted_images, painted_text_nodes);
 
-        // Note: Append the newly reported paints aka [`PaintTimingReport`] to
-        // the document's set of previously reported paints.
-        self.previously_reported_paints |= paint_timing_report;
+        self.previously_reported_paints
+    }
 
-        paint_timing_report
+    fn report_paint_timing(&mut self, paint_type: PaintTimingReport) {
+        // Step 1-3 are handled in script.
+        // Step 4. Append paintType to document’s set of previously reported paints.
+        self.previously_reported_paints.insert(paint_type);
     }
 
     pub(crate) fn largest_contentful_paint_candidate(&self) -> Option<LCPCandidate> {
